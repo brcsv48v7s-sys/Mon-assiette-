@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon assiette</title>
+<meta name="claude:search" content="Page en français qui répartit un repas par groupes alimentaires. On saisit les ingrédients et les grammes, puis un diagramme circulaire, une note et des conseils s’affichent.">
+<style>
+:root{--bg:#f3f7f9;--fg:#24343d;--card:#fff;--line:#c9d8df;--accent:#2f6f86;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131b20;--fg:#e1ebef;--card:#1c272e;--line:#34454f;--accent:#8cc4d6;--on:#10191e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131b20;--fg:#e1ebef;--card:#1c272e;--line:#34454f;--accent:#8cc4d6;--on:#10191e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:24px}
+textarea,select,input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.go{background:var(--accent);color:var(--on);border:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}
+.row>*{margin:0;min-width:0}
+.row b,.row select{grid-column:1/-1;text-align:start}
+[hidden]{display:none!important}
+ul{list-style:none;padding:0;text-align:start;line-height:1.8}
+.pie{width:210px;height:210px;border-radius:50%;margin:16px auto}
+i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px}
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,var(--bg)),var(--bg) 320px);background-color:var(--bg);min-height:100vh}
+section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 10px 30px #0001}
+h1,h2{color:var(--accent)}
+.go{border-radius:30px;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.tiles div{border:1px solid var(--line);border-radius:14px;padding:10px;font-size:15px}
+.tiles svg{display:block;margin:0 auto 4px}
+.pie{position:relative}
+.pie::after{content:"";position:absolute;inset:38px;border-radius:50%;background:var(--card)}
+#score{position:absolute;inset:0;z-index:1;display:grid;place-content:center;margin:0;font-size:28px}
+.bar{height:9px;background:var(--line);border-radius:9px;position:relative;margin-bottom:10px}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+#tips li{border-inline-start:4px solid var(--accent);background:var(--bg);padding:6px 12px;margin:8px 0;border-radius:8px}
+textarea{border:2px solid var(--accent)}
+.row{background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;padding:10px;margin:10px 0;border:0;border-inline-start:5px solid #3fae9a}
+.row:nth-child(even){border-inline-start-color:#6c8fe0}
+h1,h2{background:linear-gradient(90deg,#2f9e8f,#5b7fd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.go{background:linear-gradient(90deg,#247f74,#4763b8);color:#fff;transition:transform .15s}
+.go:active{transform:scale(.97)}
+@media (prefers-reduced-motion:no-preference){section{animation:in .5s ease}.pie{animation:spin .8s ease}.bar b{animation:grow .9s ease}#s1>svg{animation:float 3s ease-in-out infinite}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes spin{from{opacity:0;transform:scale(.6) rotate(-120deg)}}
+@keyframes grow{from{width:0}}
+@keyframes float{50%{transform:translateY(-8px)}}
+.tag{display:inline-block;margin:0;padding:4px 14px;border-radius:30px;background:linear-gradient(90deg,#247f74,#4763b8);color:#fff;font-size:14px}
+h1{font-size:40px;margin:10px 0}
+h3{margin:22px 0 8px}
+.steps{list-style:none;counter-reset:s;padding:0;text-align:start}
+.steps li{counter-increment:s;display:flex;gap:6px;align-items:center;margin:8px 0;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-content:center;background:#4763b8;color:#fff;font-weight:700}
+.tiles div:nth-child(1){background:#5a9e8f22;border-color:#5a9e8f}
+.tiles div:nth-child(2){background:#8d86c022;border-color:#8d86c0}
+.tiles div:nth-child(3){background:#8fb8d822;border-color:#8fb8d8}
+.tiles div:nth-child(4){background:#3f6f8f22;border-color:#3f6f8f}
+</style>
+</head>
+<body>
+<main>
+<section id="s1">
+<svg width="150" height="110" viewBox="0 0 150 110" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="75" cy="55" r="46"/><circle cx="75" cy="55" r="32"/><path d="M14 14v82M8 14v22q6 8 12 0V14M136 96V14q-12 14-8 44h8"/></svg>
+<h1>Mon assiette</h1>
+<p class="tag">Nutrition · Simple · Visuel</p>
+<p><b>Que contient vraiment votre assiette ?</b><br>Écrivez votre repas et découvrez en quelques secondes son équilibre, son énergie et ses protéines.</p>
+<h3>En 3 étapes</h3>
+<ol class="steps"><li><span><b>Racontez</b> votre repas, case par case.</span></li><li><span><b>Indiquez</b> les quantités en grammes.</span></li><li><span><b>Découvrez</b> votre note et nos conseils.</span></li></ol>
+<h3>Les 5 familles</h3>
+<div class="tiles"><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5a9e8f" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 19C4 9 11 4 20 4c0 10-6 17-15 15zM5 19l9-9"/></svg><b>Légumes</b><br><small>fibres et vitamines</small></div><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8d86c0" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 8c-9-4-10 12-3 13 2 0 2-1 3-1s1 1 3 1c7-1 6-17-3-13zM12 8c0-3 1-5 4-5"/></svg><b>Fruits</b><br><small>vitamines et fraîcheur</small></div><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6f9fc4" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 22V5M12 10C8 10 7 7 7 5c4 0 5 3 5 5zm0 0c4 0 5-3 5-5-4 0-5 3-5 5zm0 7c-4 0-5-3-5-5 4 0 5 3 5 5zm0 0c4 0 5-3 5-5-4 0-5 3-5 5z"/></svg><b>Céréales</b><br><small>l’énergie de la journée</small></div><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4f86a8" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3C8 3 5 10 5 14a7 7 0 0014 0c0-4-3-11-7-11z"/></svg><b>Protéines</b><br><small>les muscles</small></div><div style="grid-column:1/-1;background:#d98ca622;border-color:#d98ca6"><b>Produits laitiers</b><br><small>calcium pour les os</small></div></div>
+<button class="go" id="start">Commencer</button>
+</section>
+<section id="s2" hidden>
+<h2>Votre repas</h2>
+<ul style="border:2px dashed var(--accent);border-radius:14px;padding:12px;font-size:15px"><li><b>Comment ça marche ?</b></li><li>1. Dans chaque case, écrivez ce que vous avez mangé.</li><li>2. À côté, écrivez son poids en grammes.</li><li>3. Laissez vide ce que vous n’avez pas pris.</li><li>4. Appuyez sur « Voir le résultat ».</li></ul>
+<div id="rows"></div>
+<button id="add">+ Autre chose que vous avez mangé</button>
+<p id="err" role="alert"></p>
+<button class="go" id="show">Voir le résultat</button>
+</section>
+<section id="s3" hidden>
+<h2>Résultat</h2>
+<div class="pie" id="pie" ><h3 id="score"></h3></div>
+<ul id="result"></ul>
+<p id="energy"></p>
+<h3>Pour le même poids, l’assiette équilibrée</h3>
+<ul id="plan"></ul>
+<h3>Conseils</h3>
+<ul id="tips"></ul>
+<h3>L’assiette équilibrée idéale (approx.)</h3>
+<div class="pie" role="img" aria-label="Assiette équilibrée : légumes 30 %, fruits 15 %, céréales 30 %, protéines 15 %, produits laitiers 10 %" style="background:conic-gradient(#5a9e8f 0 30%,#8d86c0 0 45%,#8fb8d8 0 75%,#3f6f8f 0 90%,#d98ca6 0)"></div>
+<ul><li><i style="background:#5a9e8f"></i>Légumes : 30 %</li><li><i style="background:#8d86c0"></i>Fruits : 15 %</li><li><i style="background:#8fb8d8"></i>Céréales : 30 %</li><li><i style="background:#3f6f8f"></i>Protéines : 15 %</li><li><i style="background:#d98ca6"></i>Produits laitiers : 10 %</li></ul>
+<p><small>Repère approximatif : légumes 30 %, fruits 15 %, céréales 30 %, protéines 15 %, produits laitiers 10 %. Ceci n’est pas un avis médical.</small></p>
+<button class="go" id="save">Enregistrer ce repas</button>
+<div id="histbox" hidden><h3>Mes derniers repas</h3><ul id="hist"></ul><button id="clear">Effacer l’historique</button></div>
+<button id="back">Modifier le repas</button>
+<button id="reset">Recommencer</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=["Légumes","Fruits","Céréales","Protéines","Produits laitiers"],colors=["#5a9e8f","#8d86c0","#8fb8d8","#3f6f8f","#d98ca6"],ideal=[30,15,30,15,10];
+const lists=["légumes,carotte,tomate,salade,concombre,poivron,oignon,aubergine,pomme de terre,épinards,brocoli,maïs,courgette,courge,petits pois,haricots verts","fruits,pomme,banane,datte,orange,raisin,pastèque,melon,fraise,pêche,poire,cerise,mangue,ananas,figue","pain,riz,pâtes,couscous,semoule,galette,orge,blé,avoine,céréales,vermicelle","poulet,viande,boeuf,agneau,dinde,oeuf,poisson,sardine,thon,crevette,lentilles,haricots,pois chiches,cacahuètes,amandes,noix","lait,yaourt,fromage,lben,raib"];
+const nutri=["35 2,41 1,18 1,15 1,15 1,30 1,40 1,25 1,80 2,23 3,34 3,96 3,17 1,30 1,80 5,35 2","60 1,52 0,89 1,280 2,47 1,69 1,30 1,34 1,32 1,57 0,39 0,63 1,60 1,50 1,74 1","265 9,130 3,155 6,112 4,120 4,280 8,125 2,130 5,380 13,370 8,140 5","190 29,220 27,250 26,280 25,170 29,150 13,160 24,200 24,130 28,100 22,116 9,127 9,164 9,580 25,580 21,650 15","60 3,70 4,350 23,40 3,70 4"].map(r=>r.split(",").map(x=>x.split(" ").map(Number)));
+const clean=t=>t.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/).filter(Boolean).map(w=>w.replace(/(?<=..)[sx]$/,"")).join(" ");
+const foods=lists.flatMap((l,g)=>l.split(",").map((n,i)=>({n,g,k:clean(n),v:nutri[g][i]}))).sort((a,b)=>b.k.length-a.k.length);
+function analyse(t){let s=` ${clean(t)} `;return foods.filter(f=>{if(!s.includes(` ${f.k} `))return false;s=s.split(` ${f.k} `).join(" | ");return true})}
+function go(id){["s1","s2","s3"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)}
+function addRow(title="Autre aliment",example="Ex. : yaourt",drink=false){
+  const d=document.createElement("div");d.className="row";if(drink)d.dataset.drink=1;
+  d.innerHTML=`<b>${title}</b><input class="n" placeholder="${example}" aria-label="${title}"><input class="w" type="number" min="1" inputmode="decimal" placeholder="${drink?"ml, ex. : 250":"grammes"}" aria-label="${title}, quantité"><select hidden aria-label="Groupe"><option value="">Choisissez son groupe</option>${names.map((n,k)=>`<option value="${k}">${n}</option>`).join("")}</select>`;
+  const n=d.querySelector(".n"),g=d.querySelector("select");
+  n.oninput=()=>{g.hidden=drink||!n.value.trim()||analyse(n.value).length>0||!!sweetOf(n.value)};
+  $("rows").append(d);
+}
+function fill(){
+  $("rows").textContent="";
+  addRow("🍽️ Plat principal","Ex. : riz au poulet");
+  addRow("🥗 Légumes / salade","Ex. : salade, carotte");
+  addRow("🍎 Fruits","Ex. : pomme");
+  addRow("🍰 Dessert","Ex. : gâteau");
+  addRow("🥤 Boisson","Ex. : eau, jus",true);
+}
+fill();
+$("start").onclick=()=>go("s2");
+$("add").onclick=()=>addRow();
+const sweets={chocolat:[540,7],choco:[540,7],gateau:[380,5],biscuit:[450,6],bonbon:[380,0],glace:[200,4],creme:[200,3],miel:[300,0],confiture:[250,0],sucre:[400,0]};
+const sweetOf=t=>clean(t).split(" ").find(x=>x in sweets);
+const drinks={eau:0,ju:45,soda:42,coca:42,limonade:42,lait:60,cafe:2,the:1};
+let last,history7=[];
+try{history7=JSON.parse(localStorage.getItem("meals"))||[]}catch(e){}
+function showHistory(){
+  $("histbox").hidden=!history7.length;
+  $("hist").innerHTML=history7.map(m=>`<li>${m.date} : ${m.score}/100<div class="bar"><b style="width:${m.score}%;background:var(--accent)"></b></div></li>`).join("");
+}
+$("show").onclick=()=>{
+  const sum=[0,0,0,0,0];let total=0,kcal=0,prot=0,unknown=[],sugar=false;
+  for(const d of $("rows").children){
+    const n=d.querySelector(".n").value.trim(),w=+d.querySelector(".w").value,g=d.querySelector("select").value,title=d.querySelector("b").textContent;
+    if(!n&&!w)continue;
+    if(!n||!(w>0)){$("err").textContent="Complétez le nom et la quantité : "+title;return}
+    if(d.dataset.drink&&!analyse(n).some(f=>f.g===4)){const k=clean(n).split(" ").find(x=>x in drinks);if(k)kcal+=drinks[k]*w/100;else unknown.push(n);continue}
+    const sw=sweetOf(n);
+    if(sw){kcal+=sweets[sw][0]*w/100;prot+=sweets[sw][1]*w/100;sugar=true;continue}
+    const fs=analyse(n);
+    if(fs.length)fs.forEach(f=>{const q=w/fs.length;sum[f.g]+=q;total+=q;kcal+=f.v[0]*q/100;prot+=f.v[1]*q/100});
+    else if(g!==""){sum[g]+=w;total+=w;unknown.push(n)}
+    else{d.querySelector("select").hidden=false;$("err").textContent="Choisissez le groupe de : "+n;return}
+  }
+  if(!total){$("err").textContent="Ajoutez au moins un aliment.";return}
+  $("err").textContent="";
+  const p=sum.map(v=>v/total*100);let a=0;
+  $("pie").style.background=`conic-gradient(${p.map((v,k)=>`${colors[k]} ${a}% ${a+=v}%`)})`;
+  $("result").innerHTML=p.map((v,k)=>`<li><i style="background:${colors[k]}"></i>${names[k]} : ${v.toFixed(0)} % (repère ${ideal[k]} %)<div class="bar"><b style="width:${v}%;background:${colors[k]}"></b><u style="left:${ideal[k]}%"></u></div></li>`).join("");
+  const score=Math.round(100-p.reduce((t,v,k)=>t+Math.abs(v-ideal[k]),0)/2);
+  $("score").textContent=`${score}/100`;
+  const advice=["Ajoutez des légumes à votre repas.","Ajoutez un fruit, en dessert par exemple.","Ajoutez un peu de céréales, comme du pain complet.","Ajoutez des protéines : œuf, lentilles ou poisson.","Ajoutez un produit laitier : yaourt, lait ou fromage."];
+  $("tips").innerHTML=advice.filter((t,k)=>p[k]<ideal[k]-10).concat(sugar?["Les sucreries : avec modération. Elles comptent dans les calories, pas dans les 5 familles."]:[],"Buvez de l’eau pendant la journée.","Variez vos repas.").map(t=>`<li>${t}</li>`).join("");
+  $("energy").textContent=`Énergie : environ ${Math.round(kcal)} kcal · Protéines : environ ${Math.round(prot)} g`+(unknown.length?` (calories non comptées : ${unknown.join(", ")})`:"");
+  $("plan").innerHTML=sum.map((v,k)=>`<li>${names[k]} : ${Math.round(total*ideal[k]/100)} g (vous : ${Math.round(v)} g)</li>`).join("");
+  last={score,date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"})};
+  $("save").disabled=false;$("save").textContent="Enregistrer ce repas";
+  showHistory();
+  go("s3");
+};
+$("save").onclick=()=>{
+  history7=[...history7,last].slice(-7);
+  try{localStorage.setItem("meals",JSON.stringify(history7))}catch(e){}
+  $("save").disabled=true;$("save").textContent="Repas enregistré";showHistory();
+};
+$("clear").onclick=()=>{history7=[];try{localStorage.removeItem("meals")}catch(e){}showHistory()};
+$("back").onclick=()=>go("s2");
+$("reset").onclick=()=>{fill();$("err").textContent="";go("s1")};
+</script>
+</body>
+</html>
